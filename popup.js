@@ -1,27 +1,19 @@
-import { collection, onSnapshot, deleteDoc, doc } from "firebase/firestore";
+import { collection, onSnapshot, deleteDoc, doc, query, orderBy, limit } from "firebase/firestore";
 import { signIn, signOut, watchAuth } from "../auth.js";
 import { auth, db } from "../firebase.js";
+import { deleteDownload } from "../storage.js";
 import { getDeviceId, getDeviceName, setDeviceName } from "../device.js";
+import { timeAgo, fmtBytes } from "../format.js";
 
 const $ = (id) => document.getElementById(id);
 const openDevices = new Set(); // keeps <details> expanded across live re-renders
-let unsubscribe = null;
+let unsubDevices = null;
+let unsubDownloads = null;
 
 function showError(err) {
   const el = $("error");
   el.textContent = err ? String(err.message || err) : "";
   el.hidden = !err;
-}
-
-function timeAgo(ts) {
-  if (!ts) return "just now"; // pending server timestamp
-  const s = Math.max(0, Math.floor((Date.now() - ts.toMillis()) / 1000));
-  if (s < 60) return "just now";
-  const m = Math.floor(s / 60);
-  if (m < 60) return `${m}m ago`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
-  return `${Math.floor(h / 24)}d ago`;
 }
 
 function openTab(url) {
@@ -35,6 +27,7 @@ function emptyItem(text) {
   return li;
 }
 
+// ---------- Other devices' tabs ----------
 function renderDevices(devices, uid) {
   const list = $("tabs-list");
   list.replaceChildren();
@@ -77,9 +70,7 @@ function renderDevices(devices, uid) {
     const remove = document.createElement("button");
     remove.className = "small";
     remove.textContent = "Remove device";
-    remove.addEventListener("click", () =>
-      deleteDoc(doc(db, "users", uid, "devices", d.id)).catch(showError)
-    );
+    remove.addEventListener("click", () => deleteDoc(doc(db, "users", uid, "devices", d.id)).catch(showError));
     details.append(remove);
 
     li.append(details);
@@ -87,10 +78,9 @@ function renderDevices(devices, uid) {
   }
 }
 
-async function startListening(uid) {
-  stopListening();
+async function startDevices(uid) {
   const selfId = await getDeviceId();
-  unsubscribe = onSnapshot(
+  unsubDevices = onSnapshot(
     collection(db, "users", uid, "devices"),
     (snap) => {
       const devices = snap.docs
@@ -103,11 +93,79 @@ async function startListening(uid) {
   );
 }
 
-function stopListening() {
-  if (unsubscribe) unsubscribe();
-  unsubscribe = null;
+// ---------- Synced downloads ----------
+function safeFilename(name) {
+  return (name || "download").replace(/[\\/:*?"<>|]/g, "_").slice(0, 200);
 }
 
+function renderDownloads(items, uid) {
+  const list = $("downloads-list");
+  list.replaceChildren();
+  if (!items.length) {
+    list.append(emptyItem("Nothing yet. Downloads from any device show up here."));
+    return;
+  }
+
+  for (const d of items) {
+    const li = document.createElement("li");
+    li.className = "dl";
+
+    const main = document.createElement("div");
+    main.className = "dl-main";
+
+    const meta = document.createElement("div");
+    meta.className = "dl-meta muted";
+
+    if (d.status === "ready") {
+      const a = document.createElement("a");
+      a.href = d.url;
+      a.textContent = d.name;
+      a.title = "Download";
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        // Our background worker recognises this URL and won't re-upload it.
+        chrome.downloads.download({ url: d.url, filename: safeFilename(d.name) });
+      });
+      main.append(a);
+      meta.textContent = `${d.deviceName} · ${fmtBytes(d.size)} · ${timeAgo(d.createdAt)}`;
+    } else {
+      const span = document.createElement("span");
+      span.textContent = d.name;
+      main.append(span);
+      meta.textContent = `${d.deviceName} · ${timeAgo(d.createdAt)} · `;
+      const err = document.createElement("span");
+      err.className = "error";
+      err.textContent = `Failed: ${d.error || "unknown error"}`;
+      meta.append(err);
+    }
+    main.append(meta);
+
+    const del = document.createElement("button");
+    del.className = "small";
+    del.textContent = "✕";
+    del.title = "Delete from cloud";
+    del.addEventListener("click", () => deleteDownload(uid, d.id, d.storagePath).catch(showError));
+
+    li.append(main, del);
+    list.append(li);
+  }
+}
+
+function startDownloads(uid) {
+  unsubDownloads = onSnapshot(
+    query(collection(db, "users", uid, "downloads"), orderBy("createdAt", "desc"), limit(30)),
+    (snap) => renderDownloads(snap.docs.map((d) => ({ id: d.id, ...d.data() })), uid),
+    showError
+  );
+}
+
+function stopListening() {
+  unsubDevices?.();
+  unsubDownloads?.();
+  unsubDevices = unsubDownloads = null;
+}
+
+// ---------- Wiring ----------
 $("sign-in").addEventListener("click", async () => {
   showError(null);
   try {
@@ -136,17 +194,25 @@ $("save-name").addEventListener("click", async () => {
   $("device-name").value = await getDeviceName();
 });
 
+$("sync-downloads").addEventListener("change", (e) => {
+  chrome.storage.local.set({ syncDownloads: e.target.checked });
+});
+
 watchAuth(async (user) => {
   $("signed-out").hidden = !!user;
   $("signed-in").hidden = !user;
   $("sign-out").hidden = !user;
+  stopListening();
   if (user) {
     $("user-email").textContent = user.email;
     $("device-name").value = await getDeviceName();
+    const { syncDownloads = true } = await chrome.storage.local.get("syncDownloads");
+    $("sync-downloads").checked = syncDownloads;
     chrome.runtime.sendMessage({ type: "SYNC_NOW" }).catch(() => {});
-    startListening(user.uid);
+    startDevices(user.uid);
+    startDownloads(user.uid);
   } else {
-    stopListening();
     $("tabs-list").replaceChildren();
+    $("downloads-list").replaceChildren();
   }
 });

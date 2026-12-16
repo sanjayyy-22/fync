@@ -16,6 +16,7 @@ const options = {
   entryPoints: {
     background: "src/background.js",
     "popup/popup": "src/popup/popup.js",
+    offscreen: "src/offscreen.js",
   },
   bundle: true,
   format: "esm",
