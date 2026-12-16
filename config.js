@@ -1,7 +1,7 @@
 // Paste your Firebase web config (Project settings -> General -> Your apps -> Web).
 // These values are not secrets; access is controlled by Firebase Security Rules.
 const firebaseConfig = {
-  apiKey: "AIzaSyBC5znLkZy3gXQSxp4VUnKwTmOnOpsOA9E",
+  apiKey: "",
   authDomain: "fync-sync.firebaseapp.com",
   projectId: "fync-sync",
   storageBucket: "fync-sync.firebasestorage.app",
