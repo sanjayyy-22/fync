@@ -18,8 +18,12 @@
 
     <section id="signed-in" hidden>
       <p class="user">Signed in as <strong id="user-email"></strong></p>
+      <div class="row">
+        <input id="device-name" type="text" maxlength="60" placeholder="This device's name" />
+        <button id="save-name" class="small">Save</button>
+      </div>
       <h2>Other devices</h2>
-      <ul id="tabs-list"><li class="muted">Tab sync comes in step 2.</li></ul>
+      <ul id="tabs-list"></ul>
       <h2>Synced downloads</h2>
       <ul id="downloads-list"><li class="muted">Download sync comes in step 3.</li></ul>
     </section>

@@ -1,11 +1,19 @@
 :root { color-scheme: light dark; --accent: #1a73e8; }
-body { width: 340px; margin: 0; padding: 12px 14px; font: 13px/1.4 system-ui, sans-serif; }
+body { width: 360px; max-height: 560px; overflow-y: auto; margin: 0; padding: 12px 14px; font: 13px/1.4 system-ui, sans-serif; }
 header { display: flex; align-items: center; justify-content: space-between; }
 h1 { font-size: 15px; margin: 0; }
 h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; opacity: .7; margin: 14px 0 6px; }
 ul { list-style: none; margin: 0; padding: 0; }
-li { padding: 4px 0; }
+li { padding: 3px 0; }
 .muted { opacity: .6; }
 .error { color: #d93025; }
+.row { display: flex; gap: 6px; margin-top: 8px; }
+input[type="text"] { flex: 1; font: inherit; padding: 5px 8px; border-radius: 6px; border: 1px solid #8886; background: transparent; color: inherit; }
 button { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid #8884; background: transparent; cursor: pointer; color: inherit; }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.small { padding: 3px 8px; font-size: 12px; }
+details { border: 1px solid #8883; border-radius: 8px; padding: 6px 8px; }
+summary { cursor: pointer; font-weight: 600; }
+.tab-links { margin: 6px 0; max-height: 220px; overflow-y: auto; }
+.tab-links a { display: block; color: var(--accent); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab-links a:hover { text-decoration: underline; }

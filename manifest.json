@@ -3,10 +3,22 @@
   "name": "Tab & File Sync",
   "version": "0.1.0",
   "description": "Sync open tabs and downloaded files across your devices.",
-  "permissions": ["identity", "identity.email", "tabs", "downloads", "storage", "offscreen"],
+  "permissions": [
+    "identity",
+    "identity.email",
+    "tabs",
+    "downloads",
+    "storage",
+    "offscreen",
+    "alarms"
+  ],
   "oauth2": {
     "client_id": "YOUR_CHROME_EXTENSION_OAUTH_CLIENT_ID.apps.googleusercontent.com",
-    "scopes": ["openid", "email", "profile"]
+    "scopes": [
+      "openid",
+      "email",
+      "profile"
+    ]
   },
   "background": {
     "service_worker": "background.js",
