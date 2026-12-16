@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tab & File Sync</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Tab &amp; File Sync</h1>
+      <button id="sign-out" hidden>Sign out</button>
+    </header>
+
+    <section id="signed-out" hidden>
+      <p>Sign in to sync tabs and downloads across your devices.</p>
+      <button id="sign-in" class="primary">Sign in with Google</button>
+    </section>
+
+    <section id="signed-in" hidden>
+      <p class="user">Signed in as <strong id="user-email"></strong></p>
+      <h2>Other devices</h2>
+      <ul id="tabs-list"><li class="muted">Tab sync comes in step 2.</li></ul>
+      <h2>Synced downloads</h2>
+      <ul id="downloads-list"><li class="muted">Download sync comes in step 3.</li></ul>
+    </section>
+
+    <p id="error" class="error" hidden></p>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
