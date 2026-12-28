@@ -1,6 +1,8 @@
+// Accepts an ISO string, a Date, a number (ms), or null.
 export function timeAgo(ts) {
-  if (!ts) return "just now"; // pending server timestamp
-  const s = Math.max(0, Math.floor((Date.now() - ts.toMillis()) / 1000));
+  if (!ts) return "just now";
+  const ms = typeof ts === "string" ? Date.parse(ts) : ts instanceof Date ? ts.getTime() : Number(ts);
+  const s = Math.max(0, Math.floor((Date.now() - ms) / 1000));
   if (s < 60) return "just now";
   const m = Math.floor(s / 60);
   if (m < 60) return `${m}m ago`;

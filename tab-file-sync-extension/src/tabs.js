@@ -1,8 +1,7 @@
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
-import { auth, db } from "./firebase.js";
+import { api, getSession } from "./api.js";
 import { getDeviceId, getDeviceName, getPlatform } from "./device.js";
 
-const MAX_TABS = 200; // keeps the device doc well under Firestore's 1 MiB limit
+const MAX_TABS = 200; // the server also enforces this
 const SKIP = /^(chrome|chrome-extension|chrome-search|chrome-untrusted|edge|about|devtools|view-source):/i;
 
 let lastHash = "";
@@ -18,23 +17,15 @@ export async function collectTabs() {
     }));
 }
 
-// Writes this device's tab snapshot to users/{uid}/devices/{deviceId}.
+// Sends this device's tab snapshot to the server.
 // `force` skips the unchanged check (used by the heartbeat to refresh "last seen").
 export async function syncTabs({ force = false } = {}) {
-  await auth.authStateReady();
-  const user = auth.currentUser;
-  if (!user) return;
+  if (!(await getSession())) return;
 
   const [deviceId, name, tabs] = await Promise.all([getDeviceId(), getDeviceName(), collectTabs()]);
-
   const hash = JSON.stringify([name, tabs]);
   if (!force && hash === lastHash) return;
 
-  await setDoc(doc(db, "users", user.uid, "devices", deviceId), {
-    name,
-    platform: getPlatform(),
-    tabs,
-    updatedAt: serverTimestamp(),
-  });
+  await api("PUT", `/devices/${deviceId}`, { name, platform: getPlatform(), tabs });
   lastHash = hash;
 }
