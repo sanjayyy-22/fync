@@ -1,25 +1,16 @@
 {
   "manifest_version": 3,
   "name": "Tab & File Sync",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Sync open tabs and downloaded files across your devices.",
   "permissions": [
     "identity",
-    "identity.email",
     "tabs",
     "downloads",
     "storage",
     "offscreen",
     "alarms"
   ],
-  "oauth2": {
-    "client_id": "YOUR_CHROME_EXTENSION_OAUTH_CLIENT_ID.apps.googleusercontent.com",
-    "scopes": [
-      "openid",
-      "email",
-      "profile"
-    ]
-  },
   "background": {
     "service_worker": "background.js",
     "type": "module"
@@ -31,5 +22,6 @@
   "host_permissions": [
     "<all_urls>"
   ],
-  "minimum_chrome_version": "116"
+  "minimum_chrome_version": "116",
+  "key":"MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4WVbimkAZyZpaGzpIjJ+1mYJwxQUsTRs9glT+9cfqe54fFBm0FO6KkKw1Q1ja1bU/iaYMm/1LBmlxxYHKWw0sLKgEv/Zv58Vi/78lM+ujEJdPuLH3yR4v5XF2Nf5g5HYZCS2zSMW82zi5C6pRz6Pkf5CarpQKwevmUeOoc4DfB3yOQJEdXp9JhdhlsduxHYshbcmU5Rkp8+768JV39V/CdPIzR3jv+ueaQ5LRv8eG6Em2EKksxUyAx8lNWboZq8kfSPUsJ6tbpjv0ZwQq8VImoTkNoemshl/bu4AhfYsrgSxIf1w2epdKY0mHW7HnpznGtNNI/eoTqIvp2eyifQJ5wIDAQAB"
 }
