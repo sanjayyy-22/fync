@@ -1,3 +1,8 @@
 .env
 /tabsync-server
-/server
+/server.env
+*.pem
+node_modules/
+dist/
+tab-sync-server/docker-compose.override.yml
+tab-sync-server/s3proxy.conf

@@ -17,6 +17,15 @@
     </section>
 
     <section id="signed-in" hidden>
+      <h2>Ignored file extensions</h2>
+      <div class="row">
+        <input
+          id="ignore-ext"
+          type="text"
+          placeholder="e.g. .tmp, .log"
+        />
+        <button id="save-ignore" class="small">Save</button>
+      </div>
       <p class="user">Signed in as <strong id="user-email"></strong></p>
       <div class="row">
         <input id="device-name" type="text" maxlength="60" placeholder="This device's name" />

@@ -1,3 +1,4 @@
+import { storage } from "./storage.js";
 // API client: session storage, automatic token refresh, authenticated requests.
 import { API_BASE } from "./config.js";
 
@@ -23,7 +24,7 @@ export class ApiError extends Error {
 // ---------- session ----------
 
 export async function getSession() {
-  const { [SESSION_KEY]: session } = await chrome.storage.local.get(SESSION_KEY);
+  const { [SESSION_KEY]: session } = await storage.get(SESSION_KEY);
   return session || null;
 }
 
@@ -35,12 +36,12 @@ export async function saveSession(data) {
     expires_at: Date.now() + data.expires_in * 1000,
     user: data.user,
   };
-  await chrome.storage.local.set({ [SESSION_KEY]: session });
+  await storage.set({ [SESSION_KEY]: session });
   return session;
 }
 
 export async function clearSession() {
-  await chrome.storage.local.remove(SESSION_KEY);
+  await storage.remove(SESSION_KEY);
 }
 
 // ---------- single-flight refresh ----------

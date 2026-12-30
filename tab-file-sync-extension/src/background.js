@@ -5,6 +5,19 @@ import { S3_ORIGIN } from "./config.js";
 
 // NOTE: MV3 requires event listeners to be registered synchronously at the top level.
 
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg?.type !== 'storage') return;
+  // only the offscreen page may read tokens this way
+  if (sender.id !== chrome.runtime.id || !sender.url?.endsWith('/offscreen.html')) return;
+  if (!['get', 'set', 'remove'].includes(msg.op)) return;
+
+  chrome.storage.local[msg.op](msg.arg).then(
+    (value) => sendResponse({ ok: true, value }),
+    (e) => sendResponse({ ok: false, error: e.message }),
+  );
+  return true; // keep the channel open for the async reply
+});
+
 // ---------- Tab sync ----------
 let timer;
 function scheduleSync(delay = 2000) {

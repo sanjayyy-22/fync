@@ -1,0 +1,8 @@
+services:
+  minio:
+    ports: !reset []
+  s3proxy:
+    image: nginx:alpine
+    depends_on: [minio]
+    ports: ["9000:80"]
+    volumes: ["./s3proxy.conf:/etc/nginx/conf.d/default.conf:ro"]

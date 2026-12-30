@@ -1,10 +1,11 @@
+import { storage } from "./storage.js";
 // Per-install device identity, stored in chrome.storage.local (shared by popup + service worker).
 
 export async function getDeviceId() {
-  const { deviceId } = await chrome.storage.local.get("deviceId");
+  const { deviceId } = await storage.get("deviceId");
   if (deviceId) return deviceId;
   const id = crypto.randomUUID();
-  await chrome.storage.local.set({ deviceId: id });
+  await storage.set({ deviceId: id });
   return id;
 }
 
@@ -13,7 +14,7 @@ export function getPlatform() {
 }
 
 export async function getDeviceName() {
-  const { deviceName } = await chrome.storage.local.get("deviceName");
+  const { deviceName } = await storage.get("deviceName");
   if (deviceName) return deviceName;
   const id = await getDeviceId();
   return `${getPlatform()} (${id.slice(0, 4)})`;
@@ -21,6 +22,6 @@ export async function getDeviceName() {
 
 export async function setDeviceName(name) {
   const trimmed = (name || "").trim().slice(0, 60);
-  if (trimmed) await chrome.storage.local.set({ deviceName: trimmed });
-  else await chrome.storage.local.remove("deviceName"); // fall back to the default name
+  if (trimmed) await storage.set({ deviceName: trimmed });
+  else await storage.remove("deviceName"); // fall back to the default name
 }

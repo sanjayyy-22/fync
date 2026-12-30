@@ -12,10 +12,11 @@ export function xhrPut(url, blob, onProgress) {
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress(Math.round((100 * e.loaded) / e.total));
     };
-    xhr.onload = () =>
-      xhr.status >= 200 && xhr.status < 300
-        ? resolve()
-        : reject(new Error(`Storage upload failed (HTTP ${xhr.status})`));
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) return resolve();
+      const code = xhr.responseText.match(/<Code>(.*?)<\/Code>/)?.[1] ?? xhr.responseText.slice(0, 100);
+      reject(new Error(`Storage upload failed (HTTP ${xhr.status}: ${code})`));
+    };
     xhr.onerror = () => reject(new Error("Network error while uploading"));
     xhr.send(blob);
   });
@@ -45,13 +46,13 @@ export async function uploadFile({ deviceId, deviceName, name, size, mime, readB
       const now = Date.now();
       if (pct >= 100 || now - lastReport < 1000) return; // ~1 update per second
       lastReport = now;
-      patch({ progress: pct }).catch(() => {});
+      patch({ progress: pct }).catch(() => { });
     });
     await patch({ status: "ready" });
     return { ok: true, id: download.id };
   } catch (e) {
     const error = String(e.message || e).slice(0, 300);
-    await patch({ status: "failed", error }).catch(() => {});
+    await patch({ status: "failed", error }).catch(() => { });
     return { ok: false, id: download.id, error };
   }
 }
