@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"log"
 	"net/http"
 	"net/url"
 	"sort"
@@ -26,6 +27,10 @@ type S3 struct {
 }
 
 func newS3(c *Config) *S3 {
+	log.Printf("s3 debug: endpoint=%q public=%q region=%q bucket=%q keyIDLen=%d secretLen=%d secretHasSpace=%t",
+		c.S3Endpoint, c.S3PublicEndpoint, c.S3Region, c.S3Bucket,
+		len(c.S3AccessKey), len(c.S3SecretKey), strings.ContainsAny(c.S3SecretKey, " \t\r\n\"'"))
+
 	return &S3{
 		endpoint:       c.S3Endpoint,
 		publicEndpoint: c.S3PublicEndpoint,
