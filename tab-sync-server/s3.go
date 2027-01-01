@@ -31,7 +31,7 @@ func newS3(c *Config) *S3 {
 		c.S3Endpoint, c.S3PublicEndpoint, c.S3Region, c.S3Bucket,
 		len(c.S3AccessKey), len(c.S3SecretKey), strings.ContainsAny(c.S3SecretKey, " \t\r\n\"'"))
 
-	return &S3{
+	s := &S3{
 		endpoint:       c.S3Endpoint,
 		publicEndpoint: c.S3PublicEndpoint,
 		region:         c.S3Region,
@@ -41,6 +41,11 @@ func newS3(c *Config) *S3 {
 		client:         &http.Client{Timeout: 30 * time.Second},
 		now:            time.Now,
 	}
+	go func() {
+		_, exists, err := s.Head(context.Background(), "signing-check")
+		log.Printf("s3 debug: head exists=%t err=%v", exists, err)
+	}()
+	return s
 }
 
 func uriEncode(s string, encodeSlash bool) string {
