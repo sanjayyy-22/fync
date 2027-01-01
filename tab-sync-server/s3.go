@@ -4,7 +4,9 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/xml"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"net/url"
@@ -42,8 +44,16 @@ func newS3(c *Config) *S3 {
 		now:            time.Now,
 	}
 	go func() {
-		_, exists, err := s.Head(context.Background(), "signing-check")
-		log.Printf("s3 debug: head exists=%t err=%v", exists, err)
+		res, err := s.do(context.Background(), http.MethodGet, "signing-check")
+		if err != nil {
+			log.Printf("s3 debug: get err=%v", err)
+			return
+		}
+		defer res.Body.Close()
+		body, _ := io.ReadAll(io.LimitReader(res.Body, 2048))
+		var e struct{ Code, Message string }
+		_ = xml.Unmarshal(body, &e)
+		log.Printf("s3 debug: get status=%d code=%q message=%q", res.StatusCode, e.Code, e.Message)
 	}()
 	return s
 }
